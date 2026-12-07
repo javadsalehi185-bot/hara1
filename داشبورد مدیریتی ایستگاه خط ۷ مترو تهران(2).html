@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>داشبورد مدیریتی ایستگاه خط ۷ مترو تهران</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2433;--mu:#667085;--bd:#dde3ec;--ac:#1f4e9c;--ac2:#e8eefb;--ok:#1a7f4b;--wr:#b54708;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151c;--card:#1a212c;--tx:#e8ecf3;--mu:#9aa6b8;--bd:#2c3646;--ac:#7fa8ec;--ac2:#243350;--ok:#5fd08e;--wr:#f0a35a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11151c;--card:#1a212c;--tx:#e8ecf3;--mu:#9aa6b8;--bd:#2c3646;--ac:#7fa8ec;--ac2:#243350;--ok:#5fd08e;--wr:#f0a35a;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.7 Tahoma,Arial,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:0}.sub{color:var(--mu);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;padding:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+button,select,label.b{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p,label.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p,:root:not([data-theme="light"]) label.p{color:#0b1220}}
+input[type=file]{display:none}
+.msg{font-size:12px;padding:8px 12px;border-radius:8px;background:var(--ac2);margin-bottom:10px;white-space:pre-line}
+.msg.w2{color:var(--wr)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.k small{color:var(--mu);font-size:11px}.k b{display:block;font-size:20px;margin-top:2px}.k i{font-style:normal;font-size:11px;color:var(--mu)}
+.cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:10px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;overflow-x:auto}
+.c h2{font-size:14px;margin:0 0 10px}
+.hb{display:flex;align-items:flex-end;gap:3px;height:150px;min-width:420px}
+.hb div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;position:relative;min-height:1px}
+.hb span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--mu)}
+.r{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12px}.r em{font-style:normal;width:110px;flex:none}
+.r u{display:block;height:12px;background:var(--ac);border-radius:3px;text-decoration:none}.r s{text-decoration:none;color:var(--mu);width:34px;flex:none}
+.foot{color:var(--mu);font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>داشبورد مدیریتی ایستگاه خط ۷ مترو تهران</h1>
+<div class="sub">بر پایه قالب مصوب اسکیمای داده (فایل metro_line7_station_data_schema.xlsx)</div>
+<div class="bar">
+<label class="b p">📥 ایمپورت فایل اکسل<input id="f" type="file" accept=".xlsx,.xls"></label>
+<button id="demo">بارگذاری داده نمونه (فرضی)</button>
+<label class="b">📂 ایمپورت JSON<input id="fj" type="file" accept=".json,application/json"></label>
+<button id="xj" hidden>📤 خروجی JSON</button>
+<label><input type="checkbox" id="skip"> ردیف ۲ (ردیف نمونه) نادیده گرفته شود</label>
+<select id="day"><option value="all">همه روزها</option></select>
+<span class="sub" id="src">داده‌ای بارگذاری نشده است</span>
+</div>
+<div id="msg"></div>
+<div class="g" id="kpi"></div>
+<div class="cs">
+<div class="c" style="grid-column:1/-1"><h2>ورودی مسافر به تفکیک ساعت</h2><div class="hb" id="hr"></div><div style="height:20px"></div></div>
+<div class="c"><h2>رخدادها بر اساس دسته</h2><div id="inc"></div></div>
+<div class="c"><h2>وضعیت دستور کارهای نگهداری</h2><div id="wo"></div></div>
+<div class="c"><h2>وضعیت قطارها</h2><div id="tr"></div></div>
+</div>
+<div class="foot">فایل ایمپورتی باید شیت‌ها و ستون‌هایی با همان نام‌های قالب مصوب داشته باشد. پردازش کاملاً در مرورگر شما انجام می‌شود و داده‌ای ارسال یا ذخیره نمی‌شود.</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const REQ={FACT_Ridership_Hourly:['date_key','hour_start','entries_total','exits_total'],FACT_Train_Ops:['date_key','sched_arrival','actual_arrival','train_status'],FACT_Equipment_Daily:['date_key','planned_min','downtime_min'],FACT_Incident:['start_dt','category','response_min'],FACT_Maintenance_WO:['wo_id','wo_status','opened_dt','closed_dt'],FACT_Energy_Daily:['date_key','kwh_lighting','kwh_hvac','kwh_vertical','kwh_other'],FACT_Revenue_Daily:['date_key','ticket_sales_irr','card_recharge_irr'],FACT_Feedback:['feedback_id','received_dt','satisfaction']};
+const DK={FACT_Ridership_Hourly:'date_key',FACT_Train_Ops:'date_key',FACT_Equipment_Daily:'date_key',FACT_Incident:'start_dt',FACT_Maintenance_WO:'opened_dt',FACT_Energy_Daily:'date_key',FACT_Revenue_Daily:'date_key',FACT_Feedback:'received_dt'};
+let DATA=null;
+const $=id=>document.getElementById(id);
+const fa=(n,d=0)=>isFinite(n)?Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d}):'—';
+function g2j(gy,gm,gd){const m=[0,31,59,90,120,151,181,212,243,273,304,334];const y2=gm>2?gy+1:gy;let d=355666+365*gy+Math.floor((y2+3)/4)-Math.floor((y2+99)/100)+Math.floor((y2+399)/400)+gd+m[gm-1];let jy=-1595+33*Math.floor(d/12053);d%=12053;jy+=4*Math.floor(d/1461);d%=1461;if(d>365){jy+=Math.floor((d-1)/365);d=(d-1)%365}let jm,jd;if(d<186){jm=1+Math.floor(d/31);jd=1+d%31}else{jm=7+Math.floor((d-186)/30);jd=1+(d-186)%30}return jy+'/'+String(jm).padStart(2,'0')+'/'+String(jd).padStart(2,'0')}
+const serialJ=s=>{const t=new Date(Math.round((s-25569)*864e5));return g2j(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate())};
+function parse(buf){
+  const wb=XLSX.read(buf,{type:'array'}),out={},warn=[];
+  for(const [sh,cols] of Object.entries(REQ)){
+    const ws=wb.Sheets[sh];if(!ws){warn.push('شیت یافت نشد: '+sh);out[sh]=[];continue}
+    let rows=XLSX.utils.sheet_to_json(ws,{defval:null});
+    if($('skip').checked)rows=rows.slice(1);
+    const have=rows.length?Object.keys(rows[0]):(XLSX.utils.sheet_to_json(ws,{header:1})[0]||[]);
+    const miss=cols.filter(c=>!have.includes(c));
+    if(miss.length)warn.push(sh+' — ستون‌های ناقص: '+miss.join('، '));
+    out[sh]=rows.filter(r=>r[cols[0]]!==null&&r[cols[0]]!=='');
+  }
+  return {out,warn};
+}
+function load(out,warn,label){
+  DATA=out;
+  const days=new Set();
+  for(const [sh,k] of Object.entries(DK))out[sh].forEach(r=>{const v=+r[k];if(v>40000)days.add(Math.floor(v))});
+  const sel=$('day');sel.innerHTML='<option value="all">همه روزها</option>'+[...days].sort().map(d=>`<option value="${d}">${serialJ(d)}</option>`).join('');
+  $('src').textContent=label;
+  $('msg').innerHTML=warn.length?'<div class="msg w2">'+warn.join('\n')+'</div>':'<div class="msg">ایمپورت با موفقیت انجام شد: '+Object.values(out).reduce((s,a)=>s+a.length,0).toLocaleString('fa-IR')+' ردیف خوانده شد.</div>';
+  render();
+}
+function render(){
+  if(!DATA)return;
+  const day=$('day').value,fl=(sh)=>day==='all'?DATA[sh]:DATA[sh].filter(r=>Math.floor(+r[DK[sh]])==day);
+  const sum=(a,k)=>a.reduce((s,r)=>s+(+r[k]||0),0),avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:NaN;
+  const R=fl('FACT_Ridership_Hourly'),T=fl('FACT_Train_Ops'),E=fl('FACT_Equipment_Daily'),I=fl('FACT_Incident'),W=fl('FACT_Maintenance_WO'),N=fl('FACT_Energy_Daily'),V=fl('FACT_Revenue_Daily'),B=fl('FACT_Feedback');
+  const entries=sum(R,'entries_total'),kwh=N.reduce((s,r)=>s+(+r.kwh_lighting||0)+(+r.kwh_hvac||0)+(+r.kwh_vertical||0)+(+r.kwh_other||0),0);
+  const delays=T.filter(r=>r.actual_arrival!==null&&r.sched_arrival!==null).map(r=>(r.actual_arrival-r.sched_arrival)*86400);
+  const repair=W.filter(r=>r.opened_dt&&r.closed_dt).map(r=>(r.closed_dt-r.opened_dt)*24);
+  const K=[
+   ['ورودی کل مسافر',fa(entries),'نفر'],['خروجی کل مسافر',fa(sum(R,'exits_total')),'نفر'],
+   ['سرویس به‌موقع',T.length?fa(T.filter(r=>r.train_status==='به‌موقع').length/T.length*100,1)+'٪':'—','K04'],
+   ['میانگین تأخیر ورود',fa(avg(delays),0),'ثانیه'],
+   ['دسترس‌پذیری تجهیزات',sum(E,'planned_min')?fa((1-sum(E,'downtime_min')/sum(E,'planned_min'))*100,1)+'٪':'—','K06'],
+   ['تعداد رخدادها',fa(I.length),'مورد'],['میانگین واکنش به رخداد',fa(avg(I.filter(r=>r.response_min!==null).map(r=>+r.response_min)),1),'دقیقه'],
+   ['میانگین زمان تعمیر',fa(avg(repair),1),'ساعت (MTTR)'],
+   ['نرخ بسته‌شدن دستور کار',W.length?fa(W.filter(r=>r.wo_status==='بسته').length/W.length*100,1)+'٪':'—','K10'],
+   ['شدت مصرف انرژی',entries?fa(kwh/entries,2):'—','kWh/مسافر'],
+   ['درآمد کل',fa((sum(V,'ticket_sales_irr')+sum(V,'card_recharge_irr'))/1e6,1),'میلیون ریال'],
+   ['رضایت مسافران',fa(avg(B.filter(r=>r.satisfaction!==null).map(r=>+r.satisfaction)),2),'از ۵'],
+   ['شکایت به ازای ۱۰ هزار مسافر',entries?fa(B.length/entries*1e4,2):'—','نرخ']];
+  $('kpi').innerHTML=K.map(k=>`<div class="k"><small>${k[0]}</small><b>${k[1]}</b><i>${k[2]}</i></div>`).join('');
+  const hm={};R.forEach(r=>{hm[r.hour_start]=(hm[r.hour_start]||0)+(+r.entries_total||0)});
+  const mx=Math.max(1,...Object.values(hm));
+  $('hr').innerHTML=Object.keys(hm).sort((a,b)=>a-b).map(h=>`<div style="height:${hm[h]/mx*100}%" title="${fa(hm[h])}"><span>${fa(+h)}</span></div>`).join('')||'<span class="sub">داده‌ای نیست</span>';
+  const cnt=(a,k)=>{const m={};a.forEach(r=>{const v=r[k]||'نامشخص';m[v]=(m[v]||0)+1});return m};
+  const bars=(el,m)=>{const mx=Math.max(1,...Object.values(m));$(el).innerHTML=Object.entries(m).map(([k,v])=>`<div class="r"><em>${k}</em><u style="width:${v/mx*60}%"></u><s>${fa(v)}</s></div>`).join('')||'<span class="sub">داده‌ای نیست</span>'};
+  bars('inc',cnt(I,'category'));bars('wo',cnt(W,'wo_status'));bars('tr',cnt(T,'train_status'));
+}
+$('f').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const {out,warn}=parse(await file.arrayBuffer());load(out,warn,'منبع: '+file.name)}
+  catch(err){$('msg').innerHTML='<div class="msg w2">خواندن فایل ناموفق بود. مطمئن شوید فایل اکسل معتبر است.</div>'}
+  e.target.value='';
+});
+$('day').addEventListener('change',render);
+$('fj').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const j=JSON.parse(await file.text()),src=j&&j.data;
+    if(!src||typeof src!=='object')throw 0;
+    const out={},warn=[];
+    for(const [sh,cols] of Object.entries(REQ)){
+      const rows=Array.isArray(src[sh])?src[sh]:null;
+      if(!rows){warn.push('شیت یافت نشد: '+sh);out[sh]=[];continue}
+      const miss=rows.length?cols.filter(c=>!(c in rows[0])):[];
+      if(miss.length)warn.push(sh+' — ستون‌های ناقص: '+miss.join('، '));
+      out[sh]=rows;
+    }
+    load(out,warn,'منبع: '+file.name);
+  }catch(err){$('msg').innerHTML='<div class="msg w2">فایل JSON معتبر نیست. فقط فایل خروجی همین داشبورد (یا ساختار هم‌شکل با آن) پذیرفته می‌شود.</div>'}
+  e.target.value='';
+});
+(async()=>{
+  let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(!dl)return;
+  const b=$('xj');b.hidden=false;
+  b.addEventListener('click',async()=>{
+    if(!DATA){$('msg').innerHTML='<div class="msg w2">ابتدا داده‌ای بارگذاری کنید.</div>';return}
+    const payload={schema:'metro-line7-station-template',version:1,exported_at:new Date().toISOString(),data:DATA};
+    try{await dl.save({filename:'metro_line7_data.json',data:JSON.stringify(payload,null,1)})}
+    catch(err){if(err&&err.code!=='declined')$('msg').innerHTML='<div class="msg w2">ذخیره فایل ممکن نشد.</div>'}
+  });
+})();
+$('demo').addEventListener('click',()=>{
+  const d=46362,o={};
+  o.FACT_Ridership_Hourly=[...Array(19)].map((_,i)=>{const h=i+5,p=[0.2,0.6,1,0.8,0.5,0.4,0.4,0.5,0.5,0.6,0.8,1,0.9,0.6,0.4,0.3,0.25,0.15,0.1][i];return{date_key:d,hour_start:h,entries_total:Math.round(1500*p),exits_total:Math.round(1400*p)}});
+  o.FACT_Train_Ops=[...Array(40)].map((_,i)=>{const s=(6*60+i*20)/1440,late=i%5===0?100:i%7===0?20:5;return{date_key:d,sched_arrival:s,actual_arrival:s+late/86400,train_status:late>60?'تاخیر':'به‌موقع'}});
+  o.FACT_Equipment_Daily=[1080,1080,1080,1080].map((p,i)=>({date_key:d,planned_min:p,downtime_min:[0,45,0,120][i]}));
+  o.FACT_Incident=[['فنی/تجهیزات',6],['فنی/تجهیزات',8],['پزشکی/اورژانس',4],['ازدحام مسافر',3],['امنیتی',5]].map(([c,r],i)=>({start_dt:d+(9+i)/24,category:c,response_min:r}));
+  o.FACT_Maintenance_WO=['بسته','بسته','در حال انجام','باز','بسته','باز'].map((s,i)=>({wo_id:'WO-'+i,wo_status:s,opened_dt:d+.3,closed_dt:s==='بسته'?d+.3+(2+i)/24:null}));
+  o.FACT_Energy_Daily=[{date_key:d,kwh_lighting:820,kwh_hvac:2100,kwh_vertical:1350,kwh_other:400}];
+  o.FACT_Revenue_Daily=[{date_key:d,ticket_sales_irr:18e7,card_recharge_irr:95e7}];
+  o.FACT_Feedback=[4,5,3,4,2,5].map((s,i)=>({feedback_id:'F'+i,received_dt:d+(8+i)/24,satisfaction:s}));
+  load(o,[],'منبع: داده نمونه فرضی');
+});
+</script>
+</body>
+</html>
